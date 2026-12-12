@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบลงทะเบียนและเช็คชื่อ QR Code</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <style>
+    * { box-sizing: border-box; font-family: 'Sarabun', sans-serif; }
+    body { background: #f1f5f9; color: #0f172a; margin: 0; padding: 16px; display: flex; justify-content: center; min-height: 100vh; }
+    .app-container { width: 100%; max-width: 440px; }
+    
+    /* แถบสลับโหมด */
+    .tab-bar { display: flex; background: #e2e8f0; padding: 4px; border-radius: 14px; margin-bottom: 16px; }
+    .tab-btn { flex: 1; padding: 10px; border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 700; cursor: pointer; background: transparent; color: #475569; transition: 0.2s; }
+    .tab-btn.active { background: #ffffff; color: #1d4ed8; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+
+    /* การ์ดเนื้อหา */
+    .card { background: #ffffff; border-radius: 20px; padding: 22px; box-shadow: 0 8px 20px rgba(0,0,0,0.06); }
+    .hidden { display: none !important; }
+    h2 { margin: 0 0 6px; font-size: 1.25rem; text-align: center; }
+    .subtitle { margin: 0 0 18px; font-size: 0.9rem; color: #64748b; text-align: center; }
+
+    /* ฟอร์มกรอกรหัสนักศึกษา */
+    .input-group { display: flex; gap: 8px; margin-bottom: 14px; }
+    input[type="text"], input[type="tel"], select {
+      width: 100%; padding: 12px; border: 1.5px solid #cbd5e1; border-radius: 12px; font-size: 1rem; outline: none;
+    }
+    input:focus, select:focus { border-color: #2563eb; }
+    .btn-primary {
+      background: #2563eb; color: #fff; border: none; padding: 12px 18px; border-radius: 12px;
+      font-size: 1rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-manual {
+      background: #0f172a; color: #fff; border: none; padding: 12px 16px; border-radius: 12px;
+      font-size: 0.95rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .btn-manual:active { transform: scale(0.98); }
+
+    /* กล่องแสดง QR Code */
+    #qr-result { margin-top: 16px; padding: 20px; background: #f8fafc; border-radius: 16px; border: 2px dashed #cbd5e1; text-align: center; }
+    #qrcode { display: inline-block; padding: 12px; background: #fff; border-radius: 12px; margin: 10px 0; }
+    .badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; }
+    .badge-athlete { background: #dbeafe; color: #1e40af; }
+    .badge-staff { background: #fef3c7; color: #92400e; }
+    .user-name { font-size: 1.25rem; font-weight: 700; margin: 6px 0 2px; }
+    .user-cat { font-size: 0.95rem; color: #475569; }
+
+    /* ส่วนของสตาฟและกล้องสแกน */
+    .staff-banner { background: #eff6ff; border: 1px solid #bfdbfe; padding: 10px 14px; border-radius: 12px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; }
+    .btn-logout { background: #ef4444; color: #fff; border: none; padding: 5px 10px; border-radius: 8px; font-size: 0.8rem; cursor: pointer; }
+    .controls { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: #475569; }
+    #reader { width: 100%; border-radius: 16px; overflow: hidden; background: #000; }
+
+    /* ส่วนกรอกรหัสด้วยมือ (Manual Check-in) */
+    .manual-divider { display: flex; align-items: center; text-align: center; color: #94a3b8; font-size: 0.82rem; margin: 16px 0 12px; }
+    .manual-divider::before, .manual-divider::after { content: ''; flex: 1; border-bottom: 1px solid #e2e8f0; }
+    .manual-divider:not(:empty)::before { margin-right: 10px; }
+    .manual-divider:not(:empty)::after { margin-left: 10px; }
+    .manual-box { background: #f8fafc; padding: 12px; border-radius: 14px; border: 1px solid #e2e8f0; }
+    .manual-box .input-group { margin-bottom: 0; }
+
+    /* กล่องแจ้งเตือนสถานะ */
+    .status-box { margin-top: 14px; padding: 16px; border-radius: 14px; text-align: center; }
+    .status-loading { background: #f1f5f9; color: #0284c7; }
+    .status-success { background: #dcfce7; border: 1px solid #22c55e; color: #14532d; }
+    .status-duplicate { background: #fef3c7; border: 1px solid #f59e0b; color: #78350f; }
+    .status-error { background: #fee2e2; border: 1px solid #ef4444; color: #7f1d1d; }
+    .btn-next { margin-top: 12px; width: 100%; padding: 12px; border: none; border-radius: 10px; background: #0f172a; color: #fff; font-weight: 700; font-size: 1rem; cursor: pointer; }
+    .loader { text-align: center; color: #2563eb; font-weight: 700; margin: 12px 0; }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- แถบเลือกโหมด -->
+  <div class="tab-bar">
+    <button class="tab-btn active" id="tab-user" onclick="switchTab('user')">แสดง QR Code</button>
+    <button class="tab-btn" id="tab-staff" onclick="switchTab('staff')">สแกนเช็คชื่อ (สตาฟ)</button>
+  </div>
+
+  <!-- ฝั่งที่ 1: ผู้ใช้แสดง QR Code -->
+  <div id="section-user" class="card">
+    <h2>บัตรประจำตัว QR Code</h2>
+    <p class="subtitle">กรอกรหัสนักศึกษาเพื่อดึงข้อมูลและสร้าง QR Code</p>
+
+    <div class="input-group">
+      <input type="text" id="studentIdInput" placeholder="กรอกรหัสนักศึกษา เช่น 6907001" onkeydown="if(event.key==='Enter') fetchUserQR()">
+      <button class="btn-primary" onclick="fetchUserQR()">ตกลง</button>
+    </div>
+
+    <div id="userLoader" class="loader hidden">กำลังค้นหาข้อมูล...</div>
+
+    <div id="qr-result" class="hidden">
+      <span id="qrRole" class="badge badge-athlete">-</span><br>
+      <div id="qrcode"></div>
+      <div class="user-name" id="qrName">-</div>
+      <div class="user-cat" id="qrCategory">-</div>
+      <div style="font-size: 0.85rem; color: #94a3b8; margin-top: 6px;" id="qrIdText">รหัสนักศึกษา: -</div>
+    </div>
+  </div>
+
+  <!-- ฝั่งที่ 2: สตาฟสแกนเช็คชื่อ -->
+  <div id="section-staff" class="card hidden">
+    <!-- หน้ายืนยันสิทธิ์สตาฟ -->
+    <div id="staff-auth-box">
+      <h2>ยืนยันสิทธิ์สตาฟ</h2>
+      <p class="subtitle">กรอกรหัสนักศึกษาของสตาฟเพื่อเปิดระบบสแกน</p>
+
+      <div class="input-group">
+        <input type="text" id="staffIdInput" placeholder="รหัสนักศึกษาสตาฟ" onkeydown="if(event.key==='Enter') verifyStaff()">
+        <button class="btn-primary" onclick="verifyStaff()">ยืนยัน</button>
+      </div>
+      <div id="staffLoader" class="loader hidden">กำลังตรวจสอบสิทธิ์...</div>
+    </div>
+
+    <!-- หน้ากล้องสแกน (ปลดล็อกเมื่อยืนยันสำเร็จ) -->
+    <div id="staff-scanner-box" class="hidden">
+      <div class="staff-banner">
+        <div>
+          <strong>ผู้ตรวจ:</strong> <span id="loggedStaffName">-</span>
+        </div>
+        <button class="btn-logout" onclick="logoutStaff()">ออก</button>
+      </div>
+
+      <div class="controls">
+        <select id="checkpoint">
+          <option value="จุดลงทะเบียนกลาง">จุดที่ 1: จุดลงทะเบียนกลาง</option>
+          <option value="จุดรายงานตัวนักกีฬา">จุดที่ 2: จุดรายงานตัวนักกีฬา</option>
+          <option value="จุดรับอาหาร/สวัสดิการ">จุดที่ 3: จุดรับอาหาร/สวัสดิการ</option>
+          <option value="จุดเช็คชื่อสตาฟ">จุดที่ 4: จุดเช็คชื่อสตาฟ</option>
+        </select>
+        <label class="checkbox-row">
+          <input type="checkbox" id="allowDuplicate"> อนุญาตให้สแกนซ้ำในจุดเดิมได้
+        </label>
+      </div>
+
+      <div id="reader"></div>
+
+      <!-- ช่องกรอกรหัสด้วยมือ (Manual Check-in) -->
+      <div class="manual-divider">หรือกรอกรหัสนักศึกษาด้วยมือ</div>
+      <div class="manual-box">
+        <div class="input-group">
+          <input type="text" id="manualStudentId" placeholder="กรอกรหัสนักศึกษา เช่น 6907001" onkeydown="if(event.key==='Enter') handleManualCheckIn()">
+          <button class="btn-manual" onclick="handleManualCheckIn()">เช็คชื่อ</button>
+        </div>
+      </div>
+
+      <div id="scanStatusBox" class="status-box hidden">
+        <div id="scanStatusTitle" style="font-weight: 700; font-size: 0.9rem;"></div>
+        <div class="user-name" id="scanResName"></div>
+        <div class="user-cat" id="scanResDetail"></div>
+        <button class="btn-next" id="btnNextScan" onclick="resumeScan()">สแกนคนถัดไป</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxpeDjeMN8xAu8YSYBvCOZ6WDjur83TEMLFRaAZ2Pzt4nYvVXv5gPn6rnUK_45EvaTQ/exec"; // <-- ลบข้อความนี้แล้ววาง Web App URL แทนที่
+  let html5QrCode = null;
+  let isScannerRunning = false;
+  let isProcessing = false;
+  let currentStaff = null;
+
+  // ตรวจสอบพารามิเตอร์ ?id= ใน URL
+  window.onload = () => {
+    const params = new URLSearchParams(window.location.search);
+    const idParam = params.get("id");
+    if (idParam) {
+      document.getElementById("studentIdInput").value = idParam;
+      fetchUserQR();
+    }
+  };
+
+  // สลับแท็บระหว่าง ผู้ใช้ / สตาฟ
+  function switchTab(mode) {
+    document.getElementById("tab-user").classList.toggle("active", mode === "user");
+    document.getElementById("tab-staff").classList.toggle("active", mode === "staff");
+    document.getElementById("section-user").classList.toggle("hidden", mode !== "user");
+    document.getElementById("section-staff").classList.toggle("hidden", mode !== "staff");
+
+    if (mode === "user" && isScannerRunning) {
+      stopScanner();
+    } else if (mode === "staff" && currentStaff && !isScannerRunning) {
+      startScanner();
+    }
+  }
+
+  // 1. ดึงข้อมูลผู้ใช้มาสร้าง QR Code
+  async function fetchUserQR() {
+    const id = document.getElementById("studentIdInput").value.trim();
+    if (!id) return alert("กรุณากรอกรหัสนักศึกษา");
+
+    const loader = document.getElementById("userLoader");
+    const resultBox = document.getElementById("qr-result");
+    loader.classList.remove("hidden");
+    resultBox.classList.add("hidden");
+
+    try {
+      const res = await fetch(`${SCRIPT_URL}?action=getUser&id=${encodeURIComponent(id)}`);
+      const data = await res.json();
+      loader.classList.add("hidden");
+
+      if (data.status === "success") {
+        const u = data.user;
+        document.getElementById("qrName").innerText = u.name;
+        document.getElementById("qrCategory").innerText = u.category;
+        document.getElementById("qrIdText").innerText = `รหัสนักศึกษา: ${u.id}`;
+
+        const roleBadge = document.getElementById("qrRole");
+        roleBadge.innerText = u.role;
+        roleBadge.className = "badge " + (u.role.includes("สตาฟ") ? "badge-staff" : "badge-athlete");
+
+        const qrContainer = document.getElementById("qrcode");
+        qrContainer.innerHTML = "";
+        new QRCode(qrContainer, {
+          text: u.id,
+          width: 190,
+          height: 190,
+          correctLevel: QRCode.CorrectLevel.H
+        });
+
+        resultBox.classList.remove("hidden");
+      } else {
+        alert(data.message || "ไม่พบข้อมูลรหัสนักศึกษานี้");
+      }
+    } catch (err) {
+      loader.classList.add("hidden");
+      alert("เชื่อมต่อฐานข้อมูลไม่สำเร็จ กรุณาลองใหม่");
+    }
+  }
+
+  // 2. ยืนยันสิทธิ์สตาฟก่อนเข้าหน้าสแกน
+  async function verifyStaff() {
+    const staffId = document.getElementById("staffIdInput").value.trim();
+    if (!staffId) return alert("กรุณากรอกรหัสนักศึกษาสตาฟ");
+
+    const loader = document.getElementById("staffLoader");
+    loader.classList.remove("hidden");
+
+    try {
+      const res = await fetch(`${SCRIPT_URL}?action=verifyStaff&id=${encodeURIComponent(staffId)}`);
+      const data = await res.json();
+      loader.classList.add("hidden");
+
+      if (data.status === "authorized") {
+        currentStaff = data.staff;
+        document.getElementById("loggedStaffName").innerText = `${currentStaff.name} (${currentStaff.id})`;
+        document.getElementById("staff-auth-box").classList.add("hidden");
+        document.getElementById("staff-scanner-box").classList.remove("hidden");
+        startScanner();
+      } else {
+        alert(data.message || "ไม่มีสิทธิ์เข้าถึงหน้าสแกน");
+      }
+    } catch (err) {
+      loader.classList.add("hidden");
+      alert("เกิดข้อผิดพลาดในการตรวจสอบสิทธิ์");
+    }
+  }
+
+  function logoutStaff() {
+    stopScanner();
+    currentStaff = null;
+    document.getElementById("staffIdInput").value = "";
+    document.getElementById("manualStudentId").value = "";
+    document.getElementById("staff-scanner-box").classList.add("hidden");
+    document.getElementById("staff-auth-box").classList.remove("hidden");
+    document.getElementById("scanStatusBox").classList.add("hidden");
+  }
+
+  // 3. ระบบกล้องสแกนและเช็คชื่อ
+  function playBeep(freq = 880) {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      osc.frequency.value = freq;
+      osc.connect(ctx.destination);
+      osc.start();
+      setTimeout(() => osc.stop(), 120);
+    } catch (e) {}
+  }
+
+  function startScanner() {
+    if (isScannerRunning) return;
+    html5QrCode = new Html5Qrcode("reader");
+    html5QrCode.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 230, height: 230 } },
+      (decodedText) => processCheckIn(decodedText)
+    ).then(() => {
+      isScannerRunning = true;
+    }).catch(err => {
+      console.warn("เปิดกล้องไม่ได้:", err);
+    });
+  }
+
+  function stopScanner() {
+    if (html5QrCode && isScannerRunning) {
+      html5QrCode.stop().then(() => {
+        isScannerRunning = false;
+      }).catch(() => {});
+    }
+  }
+
+  // ฟังก์ชันสำหรับปุ่มกรอกรหัสด้วยมือ
+  function handleManualCheckIn() {
+    if (isProcessing) return;
+    const inputEl = document.getElementById("manualStudentId");
+    const manualId = inputEl.value.trim();
+    if (!manualId) return alert("กรุณากรอกรหัสนักศึกษาที่ต้องการเช็คชื่อ");
+    
+    inputEl.value = "";
+    processCheckIn(manualId);
+  }
+
+  // ฟังก์ชันกลางสำหรับส่งข้อมูลเช็คชื่อ (ใช้ร่วมกันทั้งกล้องและกรอกมือ)
+  async function processCheckIn(studentId) {
+    if (isProcessing) return;
+    isProcessing = true;
+
+    if (html5QrCode && isScannerRunning && html5QrCode.getState() === 2) {
+      html5QrCode.pause(true);
+    }
+
+    playBeep(900);
+    if (navigator.vibrate) navigator.vibrate(100);
+
+    const statusBox = document.getElementById("scanStatusBox");
+    const statusTitle = document.getElementById("scanStatusTitle");
+    const resName = document.getElementById("scanResName");
+    const resDetail = document.getElementById("scanResDetail");
+    const btnNext = document.getElementById("btnNextScan");
+
+    statusBox.className = "status-box status-loading";
+    statusBox.classList.remove("hidden");
+    statusTitle.innerText = "กำลังบันทึกข้อมูล...";
+    resName.innerText = studentId;
+    resDetail.innerText = "";
+    btnNext.classList.add("hidden");
+
+    const payload = {
+      id: studentId,
+      checkpoint: document.getElementById("checkpoint").value,
+      scannerInfo: `${currentStaff.id} - ${currentStaff.name}`,
+      allowDuplicate: document.getElementById("allowDuplicate").checked
+    };
+
+    try {
+      const response = await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json();
+
+      if (result.status === "success") {
+        statusBox.className = "status-box status-success";
+        statusTitle.innerText = `✓ ${result.message} (${result.time})`;
+        resName.innerText = result.user.name;
+        resDetail.innerText = `${result.user.role} | ${result.user.category}`;
+      } else if (result.status === "duplicate") {
+        playBeep(400);
+        statusBox.className = "status-box status-duplicate";
+        statusTitle.innerText = `⚠ ${result.message} (เมื่อ ${result.previousTime})`;
+        resName.innerText = result.user.name;
+        resDetail.innerText = `${result.user.role} | ${result.user.category}`;
+      } else {
+        playBeep(300);
+        statusBox.className = "status-box status-error";
+        statusTitle.innerText = "✕ ไม่สำเร็จ";
+        resName.innerText = result.message;
+        resDetail.innerText = "";
+      }
+    } catch (error) {
+      statusBox.className = "status-box status-error";
+      statusTitle.innerText = "✕ เชื่อมต่อเซิร์ฟเวอร์ไม่ได้";
+      resName.innerText = "กรุณาลองใหม่อีกครั้ง";
+    }
+
+    btnNext.classList.remove("hidden");
+  }
+
+  function resumeScan() {
+    document.getElementById("scanStatusBox").classList.add("hidden");
+    isProcessing = false;
+    if (html5QrCode && isScannerRunning && html5QrCode.getState() === 3) {
+      html5QrCode.resume();
+    }
+  }
+</script>
+</body>
+</html>
