@@ -21,7 +21,7 @@
     }
 
     * { box-sizing: border-box; font-family: 'Sarabun', sans-serif; }
-    h1, h2, .retro-title, .tab-btn, .badge, .btn-manual, .btn-next, .event-pill {
+    h1, h2, .retro-title, .tab-btn, .badge, .btn-manual, .event-pill {
       font-family: 'Prompt', 'Sarabun', sans-serif;
     }
 
@@ -264,6 +264,27 @@
       border: 2.5px solid var(--ink-dark);
     }
 
+    /* กล่องแจ้งเตือนสถานะ (แสดงเหนือช่องกรอกมือเพื่อให้เห็นชัดระหว่างสแกนต่อเนื่อง) */
+    .status-box {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 2.5px solid var(--ink-dark);
+      box-shadow: 4px 4px 0px var(--ink-dark);
+      text-align: center;
+      transition: background-color 0.2s ease;
+    }
+    .status-loading { background: #e0f2fe; color: var(--ink-dark); }
+    .status-success { background: #bbf7d0; color: #14532d; }
+    .status-duplicate { background: var(--pop-yellow); color: var(--ink-dark); }
+    .status-error { background: #fecdd3; color: #881337; }
+    .ready-hint {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      opacity: 0.8;
+    }
+
     .manual-divider {
       display: flex; align-items: center; text-align: center;
       color: var(--ink-dark); font-size: 0.85rem; font-weight: 700; margin: 16px 0 12px;
@@ -277,34 +298,6 @@
       border-radius: 16px;
       border: 2.5px solid var(--ink-dark);
     }
-
-    /* กล่องแจ้งเตือนสถานะ */
-    .status-box {
-      margin-top: 14px;
-      padding: 16px;
-      border-radius: 16px;
-      border: 2.5px solid var(--ink-dark);
-      box-shadow: 4px 4px 0px var(--ink-dark);
-      text-align: center;
-    }
-    .status-loading { background: #e0f2fe; color: var(--ink-dark); }
-    .status-success { background: #bbf7d0; color: #14532d; }
-    .status-duplicate { background: var(--pop-yellow); color: var(--ink-dark); }
-    .status-error { background: #fecdd3; color: #881337; }
-    .btn-next {
-      margin-top: 12px;
-      width: 100%;
-      padding: 12px;
-      border: 2.5px solid var(--ink-dark);
-      border-radius: 12px;
-      background: var(--pop-pink);
-      color: var(--ink-dark);
-      font-weight: 800;
-      font-size: 1rem;
-      box-shadow: 3px 3px 0px var(--ink-dark);
-      cursor: pointer;
-    }
-    .btn-next:active { transform: translate(2px, 2px); box-shadow: none; }
     .loader { text-align: center; color: var(--pop-blue); font-weight: 700; margin: 14px 0; }
   </style>
 </head>
@@ -383,10 +376,10 @@
       </div>
     </div>
 
-    <!-- ส่วนสแกนเช็คชื่อ (เฉพาะสตาฟที่มีสิทธิ์) -->
+    <!-- ส่วนสแกนเช็คชื่อ (เฉพาะสตาฟที่มีสิทธิ์ - โหมดสแกนต่อเนื่อง) -->
     <div id="section-staff" class="card hidden">
       <div style="text-align:center;">
-        <div class="event-pill" style="background:var(--pop-pink);">STAFF CHECK-IN</div>
+        <div class="event-pill" style="background:var(--pop-pink);">STAFF CONTINUOUS SCAN</div>
       </div>
       <h2 style="margin-bottom:14px;">สแกนเช็คชื่อ MedSci Games 2027</h2>
 
@@ -404,19 +397,20 @@
 
       <div id="reader"></div>
 
+      <!-- กล่องแสดงผลล่าสุด (สแกนคนถัดไปได้ทันทีโดยไม่ต้องกดปุ่ม) -->
+      <div id="scanStatusBox" class="status-box hidden">
+        <div id="scanStatusTitle" style="font-weight: 700; font-size: 0.95rem;"></div>
+        <div class="user-name" id="scanResName"></div>
+        <div class="user-cat" id="scanResDetail"></div>
+        <div class="ready-hint" id="readyHintText">● กล้องพร้อมสแกนคนถัดไปทันที</div>
+      </div>
+
       <div class="manual-divider">หรือกรอกรหัสนักศึกษาด้วยมือ</div>
       <div class="manual-box">
         <div class="input-group">
           <input type="text" id="manualStudentId" placeholder="กรอกรหัสนักศึกษา เช่น 6907001" onkeydown="if(event.key==='Enter') handleManualCheckIn()">
           <button class="btn-manual" onclick="handleManualCheckIn()">เช็คชื่อ</button>
         </div>
-      </div>
-
-      <div id="scanStatusBox" class="status-box hidden">
-        <div id="scanStatusTitle" style="font-weight: 700; font-size: 0.95rem;"></div>
-        <div class="user-name" id="scanResName"></div>
-        <div class="user-cat" id="scanResDetail"></div>
-        <button class="btn-next" id="btnNextScan" onclick="resumeScan()">สแกนคนถัดไป</button>
       </div>
     </div>
   </div>
@@ -432,6 +426,8 @@
   let html5QrCode = null;
   let isScannerRunning = false;
   let isProcessing = false;
+  let lastScannedCode = "";
+  let lastScannedTime = 0;
   let qrTimerInterval = null;
   let secondsLeft = QR_REFRESH_SECONDS;
 
@@ -618,8 +614,8 @@
     html5QrCode = new Html5Qrcode("reader");
     html5QrCode.start(
       { facingMode: "environment" },
-      { fps: 10, qrbox: { width: 230, height: 230 } },
-      (decodedText) => processCheckIn(decodedText)
+      { fps: 12, qrbox: { width: 230, height: 230 } },
+      (decodedText) => processCheckIn(decodedText, false)
     ).then(() => {
       isScannerRunning = true;
     }).catch(err => {
@@ -642,11 +638,17 @@
     if (!manualId) return alert("กรุณากรอกรหัสนักศึกษาที่ต้องการเช็คชื่อ");
     
     inputEl.value = "";
-    processCheckIn(manualId);
+    processCheckIn(manualId, true);
   }
 
-  async function processCheckIn(scannedPayload) {
+  async function processCheckIn(scannedPayload, isManual = false) {
     if (isProcessing) return;
+
+    // ป้องกันการสแกนคิวอาร์โค้ดเดิมซ้ำติดๆ กันใน 4 วินาทีขณะผู้ใช้กำลังดึงมือถือกลับ
+    const now = Date.now();
+    if (!isManual && scannedPayload === lastScannedCode && (now - lastScannedTime < 4000)) {
+      return;
+    }
 
     if (isTokenExpired(currentIdToken)) {
       alert("เซสชันสตาฟหมดอายุ กรุณากดเข้าสู่ระบบใหม่เพื่อสแกนต่อ");
@@ -655,10 +657,8 @@
     }
 
     isProcessing = true;
-
-    if (html5QrCode && isScannerRunning && html5QrCode.getState() === 2) {
-      html5QrCode.pause(true);
-    }
+    lastScannedCode = scannedPayload;
+    lastScannedTime = now;
 
     playBeep(900);
     if (navigator.vibrate) navigator.vibrate(100);
@@ -669,14 +669,14 @@
     const statusTitle = document.getElementById("scanStatusTitle");
     const resName = document.getElementById("scanResName");
     const resDetail = document.getElementById("scanResDetail");
-    const btnNext = document.getElementById("btnNextScan");
+    const readyHint = document.getElementById("readyHintText");
 
     statusBox.className = "status-box status-loading";
     statusBox.classList.remove("hidden");
     statusTitle.innerText = "กำลังบันทึกข้อมูล...";
     resName.innerText = displayId;
     resDetail.innerText = "";
-    btnNext.classList.add("hidden");
+    readyHint.classList.add("hidden");
 
     const payload = {
       action: "checkin",
@@ -710,22 +710,20 @@
         statusTitle.innerText = "✕ ไม่สำเร็จ";
         resName.innerText = result.message;
         resDetail.innerText = "";
+        lastScannedCode = ""; // รีเซ็ตเพื่อให้สแกนซ้ำได้ทันทีหากเกิดข้อผิดพลาด
       }
     } catch (error) {
+      playBeep(300);
       statusBox.className = "status-box status-error";
       statusTitle.innerText = "✕ เชื่อมต่อเซิร์ฟเวอร์ไม่ได้";
-      resName.innerText = "กรุณาลองใหม่อีกครั้ง";
+      resName.innerText = "กรุณาสแกนใหม่อีกครั้ง";
+      resDetail.innerText = "";
+      lastScannedCode = "";
     }
 
-    btnNext.classList.remove("hidden");
-  }
-
-  function resumeScan() {
-    document.getElementById("scanStatusBox").classList.add("hidden");
+    // ปลดล็อกให้สแกนคนถัดไปได้ทันทีที่บันทึกเสร็จ
+    readyHint.classList.remove("hidden");
     isProcessing = false;
-    if (html5QrCode && isScannerRunning && html5QrCode.getState() === 3) {
-      html5QrCode.resume();
-    }
   }
 </script>
 </body>
