@@ -4,727 +4,201 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ระบบเช็คชื่อ MedSci Games 2027</title>
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,600;0,700;0,800;1,800&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Prompt:wght@500;600;700;800&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <script src="https://unpkg.com/html5-qrcode"></script>
   <style>
-    /* ชุดสี Neo Retro + Pop Art ตาม Moodboard */
-    :root {
-      --pop-pink: #ff85d8;
-      --pop-yellow: #ffe652;
-      --pop-coral: #f2545b;
-      --pop-blue: #486ce8;
-      --pop-sky: #6ec6f5;
-      --ink-dark: #141824;
-      --cream-bg: #fffdf5;
-    }
-
-    * { box-sizing: border-box; font-family: 'Sarabun', sans-serif; }
-    h1, h2, .retro-title, .tab-btn, .badge, .btn-manual, .event-pill {
-      font-family: 'Prompt', 'Sarabun', sans-serif;
-    }
-
-    body {
-      background-color: var(--pop-sky);
-      background-image:
-        radial-gradient(circle at 12% 18%, rgba(255, 230, 82, 0.75) 0%, transparent 28%),
-        radial-gradient(circle at 88% 82%, rgba(255, 133, 216, 0.75) 0%, transparent 32%),
-        linear-gradient(160deg, #6ec6f5 0%, #9be0ff 50%, #ffe98a 100%);
-      color: var(--ink-dark);
-      margin: 0;
-      padding: 16px;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      min-height: 100vh;
-    }
-
-    .app-container { width: 100%; max-width: 440px; margin-top: 6px; }
-
-    /* กรอบการ์ดสไตล์ Pop Art ขอบหนา เงาแข็ง */
-    .card {
-      background: var(--cream-bg);
-      border: 3px solid var(--ink-dark);
-      border-radius: 24px;
-      padding: 24px 20px;
-      box-shadow: 6px 6px 0px var(--ink-dark);
-    }
-    .hidden { display: none !important; }
-
-    /* หัวข้อสไตล์ Retro 3D Text */
-    .event-pill {
-      display: inline-block;
-      background: var(--pop-yellow);
-      color: var(--ink-dark);
-      border: 2px solid var(--ink-dark);
-      box-shadow: 3px 3px 0px var(--ink-dark);
-      border-radius: 999px;
-      padding: 4px 14px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      margin-bottom: 10px;
-    }
-    .retro-title {
-      margin: 0 0 6px;
-      font-size: 1.55rem;
-      font-weight: 800;
-      text-align: center;
-      color: var(--pop-pink);
-      -webkit-text-stroke: 1.2px var(--ink-dark);
-      text-shadow: 3px 3px 0px var(--ink-dark);
-      letter-spacing: 0.3px;
-    }
-    h2 {
-      margin: 0 0 4px;
-      font-size: 1.3rem;
-      font-weight: 800;
-      text-align: center;
-      color: var(--ink-dark);
-    }
-    .subtitle {
-      margin: 0 0 18px;
-      font-size: 0.92rem;
-      color: #334155;
-      text-align: center;
-      line-height: 1.45;
-    }
-
-    /* หน้า Login */
-    .login-box { text-align: center; padding: 30px 20px; }
-    .vibe-box {
-      background: #ffffff;
-      border: 2px dashed var(--pop-blue);
-      border-radius: 16px;
-      padding: 12px 14px;
-      margin-bottom: 18px;
-      font-size: 0.88rem;
-      color: #1e293b;
-    }
-    .google-btn-wrap {
-      display: flex;
-      justify-content: center;
-      padding: 10px;
-      background: var(--pop-yellow);
-      border: 2.5px solid var(--ink-dark);
-      border-radius: 18px;
-      box-shadow: 4px 4px 0px var(--ink-dark);
-    }
-
-    /* แถบโปรไฟล์ผู้ใช้ด้านบน */
-    .user-topbar {
-      background: #ffffff;
-      border: 2.5px solid var(--ink-dark);
-      border-radius: 18px;
-      padding: 10px 14px;
-      margin-bottom: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      box-shadow: 4px 4px 0px var(--ink-dark);
-      font-size: 0.85rem;
-    }
-    .user-topbar-info { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 8px; }
-    .btn-logout {
-      background: var(--pop-coral);
-      color: #ffffff;
-      border: 2px solid var(--ink-dark);
-      box-shadow: 2px 2px 0px var(--ink-dark);
-      padding: 5px 12px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.8rem;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .btn-logout:active { transform: translate(2px, 2px); box-shadow: none; }
-
-    /* แถบสลับโหมด */
-    .tab-bar { display: flex; gap: 10px; margin-bottom: 16px; }
-    .tab-btn {
-      flex: 1;
-      padding: 11px 8px;
-      border: 2.5px solid var(--ink-dark);
-      border-radius: 14px;
-      font-size: 0.92rem;
-      font-weight: 700;
-      cursor: pointer;
-      background: #ffffff;
-      color: var(--ink-dark);
-      box-shadow: 3px 3px 0px var(--ink-dark);
-      transition: 0.15s;
-    }
-    .tab-btn.active {
-      background: var(--pop-yellow);
-      color: var(--ink-dark);
-      transform: translate(-1px, -1px);
-      box-shadow: 4px 4px 0px var(--ink-dark);
-    }
-
-    /* กล่องบัตรประจำตัว E-Pass & QR Code */
-    #qr-result {
-      padding: 20px 16px;
-      background: linear-gradient(180deg, #ffffff 0%, #fff5fb 100%);
-      border-radius: 20px;
-      border: 2.5px solid var(--ink-dark);
-      box-shadow: 4px 4px 0px var(--pop-pink);
-      text-align: center;
-    }
-    #qrcode {
-      display: inline-block;
-      padding: 12px;
-      background: #ffffff;
-      border: 2.5px solid var(--ink-dark);
-      border-radius: 16px;
-      margin: 12px 0;
-    }
-    .badge {
-      display: inline-block;
-      padding: 4px 14px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      border: 2px solid var(--ink-dark);
-    }
-    .badge-athlete { background: var(--pop-sky); color: var(--ink-dark); }
-    .badge-staff { background: var(--pop-pink); color: var(--ink-dark); }
-    .user-name { font-size: 1.25rem; font-weight: 700; margin: 4px 0 2px; color: var(--ink-dark); }
-    .user-cat { font-size: 0.95rem; font-weight: 600; color: var(--pop-blue); }
-
-    /* แถบเวลานับถอยหลัง QR Code */
-    .qr-timer-box {
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 2px dashed #cbd5e1;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
-    }
-    .timer-badge {
-      background: var(--pop-yellow);
-      color: var(--ink-dark);
-      border: 1.5px solid var(--ink-dark);
-      font-weight: 700;
-      padding: 2px 10px;
-      border-radius: 8px;
-      font-variant-numeric: tabular-nums;
-    }
-    .btn-refresh-qr {
-      background: var(--pop-blue);
-      color: #ffffff;
-      border: 1.5px solid var(--ink-dark);
-      box-shadow: 2px 2px 0px var(--ink-dark);
-      padding: 4px 12px;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-refresh-qr:active { transform: translate(1px, 1px); box-shadow: none; }
-
-    /* ส่วนของสตาฟจุดสแกน */
-    .input-group { display: flex; gap: 8px; }
-    input[type="text"], select {
-      width: 100%;
-      padding: 12px;
-      border: 2.5px solid var(--ink-dark);
-      border-radius: 12px;
-      font-size: 0.98rem;
-      font-weight: 600;
-      background: #ffffff;
-      color: var(--ink-dark);
-      outline: none;
-    }
-    input[type="text"]:focus, select:focus { background: #fffbeb; }
-    .btn-manual {
-      background: var(--pop-blue);
-      color: #ffffff;
-      border: 2.5px solid var(--ink-dark);
-      box-shadow: 3px 3px 0px var(--ink-dark);
-      padding: 12px 16px;
-      border-radius: 12px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .btn-manual:active { transform: translate(2px, 2px); box-shadow: none; }
-
-    .controls { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
-    .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; font-weight: 600; color: var(--ink-dark); }
-    #reader {
-      width: 100%;
-      border-radius: 16px;
-      overflow: hidden;
-      background: #000;
-      border: 2.5px solid var(--ink-dark);
-    }
-
-    /* กล่องแจ้งเตือนสถานะ (แสดงเหนือช่องกรอกมือเพื่อให้เห็นชัดระหว่างสแกนต่อเนื่อง) */
-    .status-box {
-      margin-top: 14px;
-      padding: 14px 16px;
-      border-radius: 16px;
-      border: 2.5px solid var(--ink-dark);
-      box-shadow: 4px 4px 0px var(--ink-dark);
-      text-align: center;
-      transition: background-color 0.2s ease;
-    }
-    .status-loading { background: #e0f2fe; color: var(--ink-dark); }
-    .status-success { background: #bbf7d0; color: #14532d; }
-    .status-duplicate { background: var(--pop-yellow); color: var(--ink-dark); }
-    .status-error { background: #fecdd3; color: #881337; }
-    .ready-hint {
-      margin-top: 8px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      opacity: 0.8;
-    }
-
-    .manual-divider {
-      display: flex; align-items: center; text-align: center;
-      color: var(--ink-dark); font-size: 0.85rem; font-weight: 700; margin: 16px 0 12px;
-    }
-    .manual-divider::before, .manual-divider::after { content: ''; flex: 1; border-bottom: 2px dashed #94a3b8; }
-    .manual-divider:not(:empty)::before { margin-right: 10px; }
-    .manual-divider:not(:empty)::after { margin-left: 10px; }
-    .manual-box {
-      background: #ffffff;
-      padding: 12px;
-      border-radius: 16px;
-      border: 2.5px solid var(--ink-dark);
-    }
-    .loader { text-align: center; color: var(--pop-blue); font-weight: 700; margin: 14px 0; }
+    :root{--blue:#35caff;--aqua:#a8f3f5;--sun:#fff84e;--mint:#d6ffa8;--ink:#0a3d62;--soft:#1e6091;--alert:#ff6b81}
+    *{box-sizing:border-box;font-family:'Sarabun',sans-serif}
+    h2,.tab,.badge,.btn,.pill,.b-sub{font-family:'Prompt','Sarabun',sans-serif}
+    body{margin:0;padding:16px;min-height:100vh;display:flex;justify-content:center;color:var(--ink);background:radial-gradient(circle at 15% 15%,rgba(255,248,78,.55),transparent 32%),radial-gradient(circle at 85% 20%,rgba(214,255,168,.6),transparent 30%),linear-gradient(170deg,#35caff,#7ee3ff 42%,#a8f3f5 75%,#d6ffa8);overflow-x:hidden}
+    .bb{position:fixed;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.9),rgba(168,243,245,.2) 60%,rgba(53,202,255,.15));border:1.5px solid rgba(255,255,255,.8);pointer-events:none;z-index:0}
+    .b1{width:90px;height:90px;top:4%;left:-20px}.b2{width:55px;height:55px;top:18%;right:6%}.b3{width:120px;height:120px;bottom:8%;right:-30px}
+    .wrap{width:100%;max-width:440px;margin-top:8px;position:relative;z-index:1}
+    .card{background:rgba(255,255,255,.86);backdrop-filter:blur(14px);border:2.5px solid #fff;border-radius:28px;padding:22px 18px;box-shadow:0 14px 35px rgba(10,61,98,.16),inset 0 2px 0 #fff;text-align:center}
+    .hidden{display:none!important}
+    .pill{display:inline-block;background:linear-gradient(#fffd8c,var(--sun));border:2px solid #fff;box-shadow:0 4px 12px rgba(10,61,98,.14);border-radius:99px;padding:4px 14px;font-size:.78rem;font-weight:700;margin-bottom:8px}
+    .b-title{font-family:'Fredoka','Prompt',sans-serif;font-size:1.85rem;font-weight:700;color:#fff;-webkit-text-stroke:2px var(--ink);text-shadow:0 4px 0 var(--blue),0 8px 14px rgba(10,61,98,.2);margin:2px 0}
+    .b-sub{font-size:.9rem;font-weight:700;color:var(--soft);letter-spacing:1px;margin-bottom:8px}
+    h2{margin:0 0 6px;font-size:1.2rem;font-weight:700}
+    .sub{margin:0 0 16px;font-size:.9rem;color:#1e5178}
+    .vibe{background:linear-gradient(135deg,rgba(168,243,245,.5),rgba(214,255,168,.45));border:1.5px solid #fff;border-radius:16px;padding:10px;margin-bottom:16px;font-size:.86rem}
+    .g-wrap{display:flex;justify-content:center;padding:10px;background:linear-gradient(#fffd8c,var(--sun));border:2.5px solid #fff;border-radius:99px;box-shadow:0 6px 16px rgba(10,61,98,.15)}
+    .top{background:rgba(255,255,255,.88);border:2px solid #fff;border-radius:20px;padding:10px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;font-size:.85rem;box-shadow:0 8px 18px rgba(10,61,98,.12);text-align:left}
+    .tabs{display:flex;gap:8px;margin-bottom:14px;background:rgba(255,255,255,.45);padding:5px;border-radius:99px;border:1.5px solid rgba(255,255,255,.85)}
+    .tab{flex:1;padding:10px;border:1.5px solid transparent;border-radius:99px;font-size:.9rem;font-weight:700;cursor:pointer;background:transparent;color:var(--ink)}
+    .tab.active{background:linear-gradient(#fffd8c,var(--sun));border-color:#fff;box-shadow:0 4px 10px rgba(10,61,98,.14)}
+    .btn{border:1.5px solid #fff;border-radius:99px;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(10,61,98,.15)}
+    .btn-out{background:linear-gradient(#ff8fa3,var(--alert));color:#fff;padding:6px 14px;font-size:.78rem}
+    .btn-blue{background:linear-gradient(#63dbff,var(--blue));color:var(--ink);padding:8px 14px;font-size:.85rem;white-space:nowrap}
+    .qr-box{padding:18px 14px;background:linear-gradient(160deg,rgba(255,255,255,.92),rgba(168,243,245,.55));border-radius:22px;border:2.5px solid #fff;box-shadow:0 8px 22px rgba(53,202,255,.25)}
+    #qrcode{display:inline-block;padding:12px;background:#fff;border-radius:16px;border:3px solid var(--blue);margin:10px 0}
+    .badge{display:inline-block;padding:4px 14px;border-radius:99px;font-size:.82rem;font-weight:700;border:2px solid #fff}
+    .b-ath{background:linear-gradient(#7be2ff,var(--blue))}.b-stf{background:linear-gradient(#fffd8c,var(--sun))}
+    .name{font-size:1.22rem;font-weight:700;margin:4px 0 2px}.cat{font-size:.92rem;font-weight:600;color:var(--soft)}
+    .timer{margin-top:12px;padding-top:10px;border-top:1.5px dashed rgba(10,61,98,.2);display:flex;justify-content:center;align-items:center;gap:8px;font-size:.85rem;font-weight:600}
+    .t-badge{background:var(--sun);padding:2px 10px;border-radius:99px;border:1.5px solid #fff;font-variant-numeric:tabular-nums}
+    .row{display:flex;gap:8px}
+    input[type=text],select{width:100%;padding:11px 12px;border:2px solid var(--aqua);border-radius:14px;font-size:.95rem;font-weight:600;background:#fff;color:var(--ink);outline:none}
+    .chk{display:flex;align-items:center;gap:6px;font-size:.86rem;font-weight:600;margin:10px 0}
+    #reader{width:100%;border-radius:18px;overflow:hidden;background:#06283d;border:3px solid #fff;box-shadow:0 8px 18px rgba(10,61,98,.18)}
+    .st{margin-top:12px;padding:12px;border-radius:18px;border:2px solid #fff;box-shadow:0 6px 14px rgba(10,61,98,.12)}
+    .s-load{background:rgba(168,243,245,.9)}.s-ok{background:var(--mint);color:#164e1e}.s-dup{background:var(--sun)}.s-err{background:#ffd6dc;color:#8c1d31}
+    .div{color:var(--soft);font-size:.82rem;font-weight:700;margin:14px 0 8px}
   </style>
 </head>
 <body>
-
-<div class="app-container">
-  <!-- หน้าจอที่ 1: ล็อกอินด้วยอีเมลมหาวิทยาลัย -->
-  <div id="login-screen" class="card login-box">
-    <div class="event-pill">SUNNY SIDE PARADISE • 2027</div>
-    <div class="retro-title">MedSci Games 2027</div>
+<div class="bb b1"></div><div class="bb b2"></div><div class="bb b3"></div>
+<div class="wrap">
+  <div id="v-login" class="card">
+    <div class="pill">✦ OVER THE SEA • 2027 ✦</div>
+    <div class="b-title">MedSci Games</div>
+    <div class="b-sub">2027 CHECK-IN SYSTEM</div>
     <h2>ระบบเช็คชื่อและบัตรประจำตัวงานกีฬา</h2>
-    <p class="subtitle">ชาร์จพลังความสนุก ปลดปล่อยความเครียดไปด้วยกัน!<br>เข้าสู่ระบบด้วยอีเมลมหาวิทยาลัยเพื่อรับ E-Pass</p>
-
-    <div class="vibe-box">
-      ใช้อีเมลมหาวิทยาลัยที่ลงทะเบียนไว้ เพื่อเปิด <strong>QR Code ประจำตัว</strong> หรือเข้าสู่โหมด <strong>สตาฟจุดสแกน</strong>
+    <p class="sub">เข้าสู่ระบบด้วยอีเมลมหาวิทยาลัยเพื่อรับ E-Pass หรือสแกน</p>
+    <div class="vibe">ใช้อีเมลมหาวิทยาลัยเพื่อรับ <strong>QR Code ประจำตัว</strong> รีเฟรชทุก 5 นาที</div>
+    <div class="g-wrap">
+      <div id="g_id_onload" data-client_id="870346977289-tsbf9h7sb3v1fsh6pb0jodhjfa9ti7c9.apps.googleusercontent.com" data-ux_mode="popup" data-callback="onGoogleLogin" data-auto_prompt="false"></div>
+      <div class="g_id_signin" data-type="standard" data-shape="pill" data-theme="outline" data-text="signin_with" data-size="large"></div>
     </div>
-
-    <div class="google-btn-wrap">
-      <div id="g_id_onload"
-           data-client_id="870346977289-tsbf9h7sb3v1fsh6pb0jodhjfa9ti7c9.apps.googleusercontent.com"
-           data-context="signin"
-           data-ux_mode="popup"
-           data-callback="handleCredentialResponse"
-           data-auto_prompt="false">
-      </div>
-      <div class="g_id_signin"
-           data-type="standard"
-           data-shape="pill"
-           data-theme="outline"
-           data-text="signin_with"
-           data-size="large"
-           data-logo_alignment="left">
-      </div>
-    </div>
-
-    <div id="loginLoader" class="loader hidden">กำลังตรวจสอบรายชื่อ MedSci Games 2027...</div>
+    <div id="l-load" class="hidden" style="margin-top:12px;font-weight:700;color:var(--soft)">กำลังตรวจสอบบัญชี...</div>
   </div>
 
-  <!-- หน้าจอที่ 2: ใช้งานหลังล็อกอินสำเร็จ -->
-  <div id="main-screen" class="hidden">
-    <!-- แถบข้อมูลบัญชีที่ล็อกอิน -->
-    <div class="user-topbar">
-      <div class="user-topbar-info">
-        <strong id="topUserName">-</strong><br>
-        <span style="color:#475569; font-size:0.78rem;" id="topUserEmail">-</span>
-      </div>
-      <button class="btn-logout" onclick="logout()">ออกจากระบบ</button>
+  <div id="v-main" class="hidden">
+    <div class="top">
+      <div><strong id="t-name">-</strong><br><span id="t-mail" style="font-size:.76rem;color:#475569">-</span></div>
+      <button class="btn btn-out" onclick="logout()">ออก</button>
+    </div>
+    <div class="tabs">
+      <button id="tb-user" class="tab active" onclick="go('user')">E-Pass ของฉัน</button>
+      <button id="tb-staff" class="tab hidden" onclick="go('staff')">จุดสแกน (สตาฟ)</button>
     </div>
 
-    <!-- แถบเลือกโหมด -->
-    <div class="tab-bar" id="tab-bar">
-      <button class="tab-btn active" id="tab-user" onclick="switchTab('user')">E-Pass ของฉัน</button>
-      <button class="tab-btn hidden" id="tab-staff" onclick="switchTab('staff')">จุดสแกน (สตาฟ)</button>
-    </div>
-
-    <!-- ส่วนแสดง QR Code ประจำตัว -->
-    <div id="section-user" class="card">
-      <div style="text-align:center;">
-        <div class="event-pill">MEDSCI GAMES 2027 • E-PASS</div>
-      </div>
+    <div id="sec-user" class="card">
+      <div class="pill">MEDSCI GAMES 2027 • E-PASS</div>
       <h2>บัตรประจำตัวผู้เข้าร่วมงาน</h2>
-      <p class="subtitle">แสดงคิวอาร์โค้ดนี้ให้สตาฟสแกนตามจุดเช็คชื่อ</p>
-
-      <div id="qr-result">
-        <span id="qrRole" class="badge badge-athlete">-</span><br>
+      <p class="sub">แสดงคิวอาร์โค้ดนี้ให้สตาฟสแกนตามจุดเช็คชื่อ</p>
+      <div class="qr-box">
+        <span id="q-role" class="badge b-ath">-</span><br>
         <div id="qrcode"></div>
-        <div class="user-name" id="qrName">-</div>
-        <div class="user-cat" id="qrCategory">-</div>
-        <div style="font-size: 0.85rem; color: #475569; font-weight:600; margin-top: 6px;" id="qrIdText">รหัสนักศึกษา: -</div>
-
-        <!-- แถบเวลานับถอยหลังรีเฟรช QR Code -->
-        <div class="qr-timer-box">
-          <span>รีเฟรชรหัสใน <span class="timer-badge" id="qrCountdown">05:00</span></span>
-          <button class="btn-refresh-qr" onclick="generateDynamicQR()">รีเฟรช</button>
+        <div id="q-name" class="name">-</div>
+        <div id="q-cat" class="cat">-</div>
+        <div id="q-id" style="font-size:.82rem;color:#475569;font-weight:600;margin-top:4px">รหัสนักศึกษา: -</div>
+        <div class="timer">
+          <span>รีเฟรชใน <span id="q-cd" class="t-badge">05:00</span></span>
+          <button class="btn btn-blue" style="padding:4px 12px;font-size:.78rem" onclick="makeQR()">รีเฟรช</button>
         </div>
       </div>
     </div>
 
-    <!-- ส่วนสแกนเช็คชื่อ (เฉพาะสตาฟที่มีสิทธิ์ - โหมดสแกนต่อเนื่อง) -->
-    <div id="section-staff" class="card hidden">
-      <div style="text-align:center;">
-        <div class="event-pill" style="background:var(--pop-pink);">STAFF CONTINUOUS SCAN</div>
-      </div>
-      <h2 style="margin-bottom:14px;">สแกนเช็คชื่อ MedSci Games 2027</h2>
-
-      <div class="controls">
-        <select id="checkpoint">
-          <option value="จุดลงทะเบียนกลาง">จุดที่ 1: จุดลงทะเบียนกลาง</option>
-          <option value="จุดรายงานตัวนักกีฬา">จุดที่ 2: จุดรายงานตัวนักกีฬา</option>
-          <option value="จุดรับอาหาร/สวัสดิการ">จุดที่ 3: จุดรับอาหาร/สวัสดิการ</option>
-          <option value="จุดเช็คชื่อสตาฟ">จุดที่ 4: จุดเช็คชื่อสตาฟ</option>
-        </select>
-        <label class="checkbox-row">
-          <input type="checkbox" id="allowDuplicate"> อนุญาตให้สแกนซ้ำในจุดเดิมได้
-        </label>
-      </div>
-
+    <div id="sec-staff" class="card hidden">
+      <div class="pill">STAFF CONTINUOUS SCAN</div>
+      <h2 style="margin-bottom:10px">สแกนเช็คชื่อ MedSci Games 2027</h2>
+      <select id="cp">
+        <option value="จุดลงทะเบียนกลาง">จุดที่ 1: จุดลงทะเบียนกลาง</option>
+        <option value="จุดรายงานตัวนักกีฬา">จุดที่ 2: จุดรายงานตัวนักกีฬา</option>
+        <option value="จุดรับอาหาร/สวัสดิการ">จุดที่ 3: จุดรับอาหาร/สวัสดิการ</option>
+        <option value="จุดเช็คชื่อสตาฟ">จุดที่ 4: จุดเช็คชื่อสตาฟ</option>
+      </select>
+      <label class="chk"><input type="checkbox" id="dup"> อนุญาตให้สแกนซ้ำในจุดเดิมได้</label>
       <div id="reader"></div>
-
-      <!-- กล่องแสดงผลล่าสุด (สแกนคนถัดไปได้ทันทีโดยไม่ต้องกดปุ่ม) -->
-      <div id="scanStatusBox" class="status-box hidden">
-        <div id="scanStatusTitle" style="font-weight: 700; font-size: 0.95rem;"></div>
-        <div class="user-name" id="scanResName"></div>
-        <div class="user-cat" id="scanResDetail"></div>
-        <div class="ready-hint" id="readyHintText">● กล้องพร้อมสแกนคนถัดไปทันที</div>
+      <div id="st-box" class="st hidden">
+        <div id="st-t" style="font-weight:700;font-size:.92rem"></div>
+        <div id="st-n" class="name"></div>
+        <div id="st-d" class="cat"></div>
+        <div id="st-h" style="margin-top:6px;font-size:.78rem;font-weight:700;opacity:.85">● พร้อมสแกนคนถัดไปทันที</div>
       </div>
-
-      <div class="manual-divider">หรือกรอกรหัสนักศึกษาด้วยมือ</div>
-      <div class="manual-box">
-        <div class="input-group">
-          <input type="text" id="manualStudentId" placeholder="กรอกรหัสนักศึกษา เช่น 6907001" onkeydown="if(event.key==='Enter') handleManualCheckIn()">
-          <button class="btn-manual" onclick="handleManualCheckIn()">เช็คชื่อ</button>
-        </div>
+      <div class="div">--- หรือกรอกรหัสนักศึกษาด้วยมือ ---</div>
+      <div class="row">
+        <input type="text" id="m-id" placeholder="กรอกรหัสนักศึกษา" onkeydown="if(event.key==='Enter')manual()">
+        <button class="btn btn-blue" onclick="manual()">เช็คชื่อ</button>
       </div>
     </div>
   </div>
 </div>
 
 <script>
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxpeDjeMN8xAu8YSYBvCOZ6WDjur83TEMLFRaAZ2Pzt4nYvVXv5gPn6rnUK_45EvaTQ/exec";
-  const STORAGE_KEY = "medsci_games_2027_session_v1";
-  const QR_REFRESH_SECONDS = 300; // รีเฟรชทุก 5 นาที (300 วินาที)
+const URL_API = "https://script.google.com/macros/s/AKfycbxpeDjeMN8xAu8YSYBvCOZ6WDjur83TEMLFRaAZ2Pzt4nYvVXv5gPn6rnUK_45EvaTQ/exec";
+const KEY = "medsci27_s1", $ = id => document.getElementById(id);
+let tok = null, usr = null, qr = null, scanOn = false, busy = false, lastCode = "", lastT = 0, tmr = null, sec = 300;
 
-  let currentIdToken = null;
-  let currentUser = null;
-  let html5QrCode = null;
-  let isScannerRunning = false;
-  let isProcessing = false;
-  let lastScannedCode = "";
-  let lastScannedTime = 0;
-  let qrTimerInterval = null;
-  let secondsLeft = QR_REFRESH_SECONDS;
-
-  window.addEventListener("DOMContentLoaded", () => {
-    const savedRaw = localStorage.getItem(STORAGE_KEY);
-    if (savedRaw) {
-      try {
-        const saved = JSON.parse(savedRaw);
-        if (saved && saved.user && saved.idToken) {
-          currentIdToken = saved.idToken;
-          currentUser = saved.user;
-          setupUserDashboard();
-        }
-      } catch (e) {
-        localStorage.removeItem(STORAGE_KEY);
-      }
-    }
-  });
-
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && currentUser && !document.getElementById("section-user").classList.contains("hidden")) {
-      generateDynamicQR();
-    }
-  });
-
-  function isTokenExpired(token) {
-    if (!token) return true;
-    try {
-      const base64Url = token.split(".")[1];
-      const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
-      const jsonPayload = decodeURIComponent(
-        atob(base64).split("").map(c => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)).join("")
-      );
-      const payload = JSON.parse(jsonPayload);
-      return Date.now() >= (payload.exp * 1000) - 60000;
-    } catch (e) {
-      return true;
-    }
-  }
-
-  async function handleCredentialResponse(response) {
-    const idToken = response.credential;
-    const loader = document.getElementById("loginLoader");
-    loader.classList.remove("hidden");
-
-    try {
-      const res = await fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({ action: "login", idToken: idToken })
-      });
-      const data = await res.json();
-      loader.classList.add("hidden");
-
-      if (data.status === "success") {
-        currentIdToken = idToken;
-        currentUser = data.user;
-
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          idToken: currentIdToken,
-          user: currentUser
-        }));
-
-        setupUserDashboard();
-      } else {
-        alert(data.message || "ไม่สามารถเข้าสู่ระบบได้");
-      }
-    } catch (err) {
-      loader.classList.add("hidden");
-      alert("เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์");
-    }
-  }
-
-  function setupUserDashboard() {
-    document.getElementById("login-screen").classList.add("hidden");
-    document.getElementById("main-screen").classList.remove("hidden");
-
-    document.getElementById("topUserName").innerText = currentUser.name;
-    document.getElementById("topUserEmail").innerText = currentUser.email;
-
-    const tabStaff = document.getElementById("tab-staff");
-    if (currentUser.canScan) {
-      tabStaff.classList.remove("hidden");
-    } else {
-      tabStaff.classList.add("hidden");
-    }
-
-    document.getElementById("qrName").innerText = currentUser.name;
-    document.getElementById("qrCategory").innerText = currentUser.category;
-    document.getElementById("qrIdText").innerText = `รหัสนักศึกษา: ${currentUser.id}`;
-
-    const roleBadge = document.getElementById("qrRole");
-    roleBadge.innerText = currentUser.role;
-    roleBadge.className = "badge " + (currentUser.role.includes("สตาฟ") ? "badge-staff" : "badge-athlete");
-
-    generateDynamicQR();
-    switchTab("user");
-  }
-
-  function generateDynamicQR() {
-    if (!currentUser) return;
-
-    const qrContainer = document.getElementById("qrcode");
-    qrContainer.innerHTML = "";
-
-    const dynamicPayload = `${currentUser.id}|${Date.now()}`;
-    new QRCode(qrContainer, {
-      text: dynamicPayload,
-      width: 195,
-      height: 195,
-      colorDark: "#141824",
-      colorLight: "#ffffff",
-      correctLevel: QRCode.CorrectLevel.M
-    });
-
-    secondsLeft = QR_REFRESH_SECONDS;
-    updateCountdownDisplay();
-
-    if (qrTimerInterval) clearInterval(qrTimerInterval);
-    qrTimerInterval = setInterval(() => {
-      secondsLeft--;
-      if (secondsLeft <= 0) {
-        generateDynamicQR();
-      } else {
-        updateCountdownDisplay();
-      }
-    }, 1000);
-  }
-
-  function updateCountdownDisplay() {
-    const mins = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
-    const secs = String(secondsLeft % 60).padStart(2, "0");
-    document.getElementById("qrCountdown").innerText = `${mins}:${secs}`;
-  }
-
-  function logout() {
-    stopScanner();
-    if (qrTimerInterval) clearInterval(qrTimerInterval);
-    currentIdToken = null;
-    currentUser = null;
-    localStorage.removeItem(STORAGE_KEY);
-
-    if (window.google && google.accounts && google.accounts.id) {
-      google.accounts.id.disableAutoSelect();
-    }
-    document.getElementById("main-screen").classList.add("hidden");
-    document.getElementById("login-screen").classList.remove("hidden");
-    document.getElementById("scanStatusBox").classList.add("hidden");
-  }
-
-  function switchTab(mode) {
-    if (mode === "staff" && isTokenExpired(currentIdToken)) {
-      alert("เซสชันสตาฟหมดอายุ (เกิน 1 ชั่วโมง) กรุณากดเข้าสู่ระบบใหม่อีกครั้งเพื่อเปิดกล้องสแกน");
-      logout();
-      return;
-    }
-
-    document.getElementById("tab-user").classList.toggle("active", mode === "user");
-    document.getElementById("tab-staff").classList.toggle("active", mode === "staff");
-    document.getElementById("section-user").classList.toggle("hidden", mode !== "user");
-    document.getElementById("section-staff").classList.toggle("hidden", mode !== "staff");
-
-    if (mode === "user") {
-      if (isScannerRunning) stopScanner();
-      generateDynamicQR();
-    } else if (mode === "staff" && currentUser && currentUser.canScan) {
-      if (qrTimerInterval) clearInterval(qrTimerInterval);
-      if (!isScannerRunning) startScanner();
-    }
-  }
-
-  function playBeep(freq = 880) {
-    try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ctx.createOscillator();
-      osc.frequency.value = freq;
-      osc.connect(ctx.destination);
-      osc.start();
-      setTimeout(() => osc.stop(), 120);
-    } catch (e) {}
-  }
-
-  function startScanner() {
-    if (isScannerRunning) return;
-    html5QrCode = new Html5Qrcode("reader");
-    html5QrCode.start(
-      { facingMode: "environment" },
-      { fps: 12, qrbox: { width: 230, height: 230 } },
-      (decodedText) => processCheckIn(decodedText, false)
-    ).then(() => {
-      isScannerRunning = true;
-    }).catch(err => {
-      console.warn("เปิดกล้องไม่ได้:", err);
-    });
-  }
-
-  function stopScanner() {
-    if (html5QrCode && isScannerRunning) {
-      html5QrCode.stop().then(() => {
-        isScannerRunning = false;
-      }).catch(() => {});
-    }
-  }
-
-  function handleManualCheckIn() {
-    if (isProcessing) return;
-    const inputEl = document.getElementById("manualStudentId");
-    const manualId = inputEl.value.trim();
-    if (!manualId) return alert("กรุณากรอกรหัสนักศึกษาที่ต้องการเช็คชื่อ");
-    
-    inputEl.value = "";
-    processCheckIn(manualId, true);
-  }
-
-  async function processCheckIn(scannedPayload, isManual = false) {
-    if (isProcessing) return;
-
-    // ป้องกันการสแกนคิวอาร์โค้ดเดิมซ้ำติดๆ กันใน 4 วินาทีขณะผู้ใช้กำลังดึงมือถือกลับ
-    const now = Date.now();
-    if (!isManual && scannedPayload === lastScannedCode && (now - lastScannedTime < 4000)) {
-      return;
-    }
-
-    if (isTokenExpired(currentIdToken)) {
-      alert("เซสชันสตาฟหมดอายุ กรุณากดเข้าสู่ระบบใหม่เพื่อสแกนต่อ");
-      logout();
-      return;
-    }
-
-    isProcessing = true;
-    lastScannedCode = scannedPayload;
-    lastScannedTime = now;
-
-    playBeep(900);
-    if (navigator.vibrate) navigator.vibrate(100);
-
-    const displayId = scannedPayload.includes("|") ? scannedPayload.split("|")[0] : scannedPayload;
-
-    const statusBox = document.getElementById("scanStatusBox");
-    const statusTitle = document.getElementById("scanStatusTitle");
-    const resName = document.getElementById("scanResName");
-    const resDetail = document.getElementById("scanResDetail");
-    const readyHint = document.getElementById("readyHintText");
-
-    statusBox.className = "status-box status-loading";
-    statusBox.classList.remove("hidden");
-    statusTitle.innerText = "กำลังบันทึกข้อมูล...";
-    resName.innerText = displayId;
-    resDetail.innerText = "";
-    readyHint.classList.add("hidden");
-
-    const payload = {
-      action: "checkin",
-      idToken: currentIdToken,
-      scannedId: scannedPayload,
-      checkpoint: document.getElementById("checkpoint").value,
-      allowDuplicate: document.getElementById("allowDuplicate").checked
-    };
-
-    try {
-      const response = await fetch(SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify(payload)
-      });
-      const result = await response.json();
-
-      if (result.status === "success") {
-        statusBox.className = "status-box status-success";
-        statusTitle.innerText = `✓ ${result.message} (${result.time})`;
-        resName.innerText = result.user.name;
-        resDetail.innerText = `${result.user.role} | ${result.user.category}`;
-      } else if (result.status === "duplicate") {
-        playBeep(400);
-        statusBox.className = "status-box status-duplicate";
-        statusTitle.innerText = `⚠ ${result.message} (เมื่อ ${result.previousTime})`;
-        resName.innerText = result.user.name;
-        resDetail.innerText = `${result.user.role} | ${result.user.category}`;
-      } else {
-        playBeep(300);
-        statusBox.className = "status-box status-error";
-        statusTitle.innerText = "✕ ไม่สำเร็จ";
-        resName.innerText = result.message;
-        resDetail.innerText = "";
-        lastScannedCode = ""; // รีเซ็ตเพื่อให้สแกนซ้ำได้ทันทีหากเกิดข้อผิดพลาด
-      }
-    } catch (error) {
-      playBeep(300);
-      statusBox.className = "status-box status-error";
-      statusTitle.innerText = "✕ เชื่อมต่อเซิร์ฟเวอร์ไม่ได้";
-      resName.innerText = "กรุณาสแกนใหม่อีกครั้ง";
-      resDetail.innerText = "";
-      lastScannedCode = "";
-    }
-
-    // ปลดล็อกให้สแกนคนถัดไปได้ทันทีที่บันทึกเสร็จ
-    readyHint.classList.remove("hidden");
-    isProcessing = false;
-  }
+window.onload = () => {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (s?.user && s?.idToken) { tok = s.idToken; usr = s.user; initApp(); }
+  } catch { localStorage.removeItem(KEY); }
+};
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && usr && !$("sec-user").classList.contains("hidden")) makeQR();
+});
+const expired = t => {
+  try { return Date.now() >= (JSON.parse(atob(t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).exp*1000) - 6e4; }
+  catch { return true; }
+};
+async function onGoogleLogin(r) {
+  $("l-load").classList.remove("hidden");
+  try {
+    const d = await (await fetch(URL_API, { method:"POST", body:JSON.stringify({ action:"login", idToken:r.credential }) })).json();
+    $("l-load").classList.add("hidden");
+    if (d.status === "success") {
+      tok = r.credential; usr = d.user;
+      localStorage.setItem(KEY, JSON.stringify({ idToken:tok, user:usr }));
+      initApp();
+    } else alert(d.message || "ล็อกอินไม่สำเร็จ");
+  } catch { $("l-load").classList.add("hidden"); alert("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้"); }
+}
+function initApp() {
+  $("v-login").classList.add("hidden"); $("v-main").classList.remove("hidden");
+  $("t-name").innerText = usr.name; $("t-mail").innerText = usr.email;
+  $("tb-staff").classList.toggle("hidden", !usr.canScan);
+  $("q-name").innerText = usr.name; $("q-cat").innerText = usr.category;
+  $("q-id").innerText = "รหัสนักศึกษา: " + usr.id;
+  $("q-role").innerText = usr.role;
+  $("q-role").className = "badge " + (usr.role.includes("สตาฟ") ? "b-stf" : "b-ath");
+  go("user");
+}
+function makeQR() {
+  if (!usr) return;
+  $("qrcode").innerHTML = "";
+  new QRCode($("qrcode"), { text:`${usr.id}|${Date.now()}`, width:190, height:190, colorDark:"#0a3d62", colorLight:"#fff", correctLevel:QRCode.CorrectLevel.M });
+  sec = 300; showCd();
+  clearInterval(tmr);
+  tmr = setInterval(() => { if (--sec <= 0) makeQR(); else showCd(); }, 1000);
+}
+const showCd = () => $("q-cd").innerText = `${String(Math.floor(sec/60)).padStart(2,"0")}:${String(sec%60).padStart(2,"0")}`;
+function logout() {
+  stopScan(); clearInterval(tmr); tok = usr = null; localStorage.removeItem(KEY);
+  if (window.google?.accounts?.id) google.accounts.id.disableAutoSelect();
+  $("v-main").classList.add("hidden"); $("v-login").classList.remove("hidden"); $("st-box").classList.add("hidden");
+}
+function go(m) {
+  if (m === "staff" && expired(tok)) { alert("เซสชันสตาฟหมดอายุ กรุณาล็อกอินใหม่"); return logout(); }
+  $("tb-user").classList.toggle("active", m==="user"); $("tb-staff").classList.toggle("active", m==="staff");
+  $("sec-user").classList.toggle("hidden", m!=="user"); $("sec-staff").classList.toggle("hidden", m!=="staff");
+  if (m === "user") { stopScan(); makeQR(); } else if (usr?.canScan) { clearInterval(tmr); startScan(); }
+}
+const beep = (f=880) => { try { const c=new(AudioContext||webkitAudioContext)(),o=c.createOscillator(); o.frequency.value=f; o.connect(c.destination); o.start(); setTimeout(()=>o.stop(),120); } catch{} };
+function startScan() {
+  if (scanOn) return;
+  qr = new Html5Qrcode("reader");
+  qr.start({ facingMode:"environment" }, { fps:12, qrbox:{ width:230, height:230 } }, t => checkIn(t, false)).then(()=>scanOn=true).catch(()=>{});
+}
+function stopScan() { if (qr && scanOn) qr.stop().then(()=>scanOn=false).catch(()=>{}); }
+function manual() { const v = $("m-id").value.trim(); if (!v) return alert("กรอกรหัสนักศึกษา"); $("m-id").value = ""; checkIn(v, true); }
+async function checkIn(code, isMan) {
+  if (busy || (!isMan && code === lastCode && Date.now() - lastT < 4000)) return;
+  if (expired(tok)) { alert("เซสชันหมดอายุ กรุณาล็อกอินใหม่"); return logout(); }
+  busy = true; lastCode = code; lastT = Date.now(); beep(900); navigator.vibrate?.(100);
+  const box = $("st-box"); box.className = "st s-load"; $("st-t").innerText = "กำลังบันทึก..."; $("st-n").innerText = code.split("|")[0]; $("st-d").innerText = ""; $("st-h").classList.add("hidden");
+  try {
+    const r = await (await fetch(URL_API, { method:"POST", body:JSON.stringify({ action:"checkin", idToken:tok, scannedId:code, checkpoint:$("cp").value, allowDuplicate:$("dup").checked }) })).json();
+    if (r.status === "success") { box.className="st s-ok"; $("st-t").innerText=`✓ ${r.message} (${r.time})`; $("st-n").innerText=r.user.name; $("st-d").innerText=`${r.user.role} | ${r.user.category}`; }
+    else if (r.status === "duplicate") { beep(400); box.className="st s-dup"; $("st-t").innerText=`⚠ ${r.message} (${r.previousTime})`; $("st-n").innerText=r.user.name; $("st-d").innerText=`${r.user.role} | ${r.user.category}`; }
+    else { beep(300); box.className="st s-err"; $("st-t").innerText="✕ ไม่สำเร็จ"; $("st-n").innerText=r.message; lastCode=""; }
+  } catch { beep(300); box.className="st s-err"; $("st-t").innerText="✕ เชื่อมต่อไม่ได้"; $("st-n").innerText="สแกนใหม่อีกครั้ง"; lastCode=""; }
+  $("st-h").classList.remove("hidden"); busy = false;
+}
 </script>
 </body>
 </html>
